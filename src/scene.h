@@ -69,5 +69,9 @@ struct Scene {
 // the world box (smallest and biggest x, y, z).
 void computeWorldBox(const Mesh& mesh, const glm::mat4& model, glm::vec3& outMin, glm::vec3& outMax);
 
+// Hit box of a rotating object: covers the object at every angle of its turn around "axis".
+void computeSweptBox(const Mesh& mesh, const glm::mat4& model, const glm::vec3& axis,
+                     glm::vec3& outMin, glm::vec3& outMax);
+
 // Reads the XML and loads the .obj files and images. Returns false if it fails.
 bool loadScene(const std::string& xmlPath, Scene& scene);

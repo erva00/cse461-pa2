@@ -129,10 +129,10 @@ static bool isValidPosition(const glm::vec3& p) {
     return true;
 }
 
-// We are already in a bad place: a rotating object turned into the camera, or the XML put the camera
-// inside a box or outside the world. Then a move is OK only if it goes OUT: away from the middle of
-// every box we are in, and toward the middle of the world if we are outside it.
-// Without this rule the camera could walk straight through a rotating object.
+// We are already in a bad place: the XML put the camera inside a box or outside the world.
+// Then a move is OK only if it goes OUT: away from the middle of every box we are in,
+// and toward the middle of the world if we are outside it.
+// Without this rule the camera could walk straight through that object.
 static bool movesOut(const glm::vec3& from, const glm::vec3& to) {
     glm::vec3 m(CAMERA_MARGIN);
     glm::vec3 worldCenter = (scene.worldMin + scene.worldMax) * 0.5f;
@@ -345,9 +345,7 @@ int main(int argc, char** argv) {
                 models[i] = glm::translate(glm::mat4(1.0f), pivot)
                           * glm::rotate(glm::mat4(1.0f), angle, inst.animAxis)
                           * glm::translate(glm::mat4(1.0f), -pivot) * inst.model;
-                // The hit box of a rotating object: we apply the SAME transform to its local box every frame.
-                if (inst.collidable)
-                    computeWorldBox(scene.meshes[inst.meshId], models[i], inst.boxMin, inst.boxMax);
+                // Its hit box does not change: it already covers the whole turn (computeSweptBox in scene.cpp).
             }
         }
 

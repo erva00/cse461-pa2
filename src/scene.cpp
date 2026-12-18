@@ -186,6 +186,30 @@ void computeWorldBox(const Mesh& mesh, const glm::mat4& model, glm::vec3& outMin
     }
 }
 
+// Hit box of a ROTATING object: the box covers every place the object can turn to.
+// The object turns around "axis" through "pivot" (see main.cpp). Each of the 8 corners then moves on a circle:
+//   center c = the point on the axis next to the corner, radius r = distance from the corner to c.
+// The box of a circle has half size r * sqrt(1 - axis_i^2) on world axis i
+// (0 on the rotation axis itself, r on the axes that are 90 degrees to it).
+// We compute this box only once, so the object can never turn into the camera.
+void computeSweptBox(const Mesh& mesh, const glm::mat4& model, const glm::vec3& axis,
+                     glm::vec3& outMin, glm::vec3& outMax) {
+    glm::vec3 pivot = glm::vec3(model[3]); // the same pivot as the animation in main.cpp
+    outMin = glm::vec3(1e30f);
+    outMax = glm::vec3(-1e30f);
+    for (int i = 0; i < 8; ++i) {
+        glm::vec3 corner((i & 1) ? mesh.localMax.x : mesh.localMin.x,
+                         (i & 2) ? mesh.localMax.y : mesh.localMin.y,
+                         (i & 4) ? mesh.localMax.z : mesh.localMin.z);
+        glm::vec3 w = glm::vec3(model * glm::vec4(corner, 1.0f));      // corner in the world
+        glm::vec3 c = pivot + axis * glm::dot(w - pivot, axis);       // center of its circle
+        float r = glm::length(w - c);                                  // radius of its circle
+        glm::vec3 half = r * glm::sqrt(glm::max(glm::vec3(1.0f) - axis * axis, glm::vec3(0.0f)));
+        outMin = glm::min(outMin, c - half);
+        outMax = glm::max(outMax, c + half);
+    }
+}
+
 // ==================== LOAD THE SCENE ====================
 bool loadScene(const std::string& xmlPath, Scene& scene) {
     XMLDocument doc;
@@ -323,8 +347,10 @@ bool loadScene(const std::string& xmlPath, Scene& scene) {
             inst.animSpeed = parseFloat(childText(a, "speed"), 0.0f);
         }
 
-        // Hit box with the start matrix. (The box of a rotating object is updated every frame in main.cpp.)
-        computeWorldBox(mesh, inst.model, inst.boxMin, inst.boxMax);
+        // Hit box, computed once with the start matrix. A rotating object gets a bigger box
+        // that covers its whole turn, so it can not turn into the camera.
+        if (inst.animated) computeSweptBox(mesh, inst.model, inst.animAxis, inst.boxMin, inst.boxMax);
+        else               computeWorldBox(mesh, inst.model, inst.boxMin, inst.boxMax);
         scene.instances.push_back(inst);
     }
 
