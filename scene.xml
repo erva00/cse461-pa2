@@ -1,0 +1,177 @@
+<scene>
+    <background>20 25 35</background>
+
+    <worldbounds>
+        <min>-10.0 0.0 -10.0</min>
+        <max>10.0 6.0 10.0</max>
+    </worldbounds>
+
+    <camera>
+        <position>0 1.7 6</position>
+        <gaze>0 0 -1</gaze>
+        <up>0 1 0</up>
+        <fov>60.0</fov>
+        <neardistance>0.1</neardistance>
+        <fardistance>100.0</fardistance>
+        <imageresolution>1280 720</imageresolution>
+    </camera>
+
+    <lights>
+        <ambientlight>40 40 40</ambientlight>
+        <pointlight id="1">
+            <position>0 4.5 0</position>
+            <intensity>1500 1500 1400</intensity>
+        </pointlight>
+        <pointlight id="2">
+            <position>-5 4 -6</position>
+            <intensity>800 800 900</intensity>
+        </pointlight>
+        <directionallight id="3">
+            <direction>-0.4 -1.0 -0.3</direction>
+            <intensity>180 175 160</intensity>
+        </directionallight>
+    </lights>
+
+    <textures>
+        <texture id="1">textures/wall.jpg</texture>
+        <texture id="2">textures/wood.jpg</texture>
+        <texture id="3">textures/sky.jpg</texture>
+        <texture id="4">textures/chair.jpg</texture>
+    </textures>
+
+    <materials>
+        <!-- 1: Oda duvarlari - iki doku karisimi (sari duvar + ahsap) -->
+        <material id="1">
+            <ambient>0.3 0.3 0.3</ambient>
+            <diffuse>0.8 0.8 0.8</diffuse>
+            <specular>0.1 0.1 0.1</specular>
+            <phongexponent>8</phongexponent>
+            <mirrorreflectance>0 0 0</mirrorreflectance>
+            <texturefactor>0.5</texturefactor>
+            <texture1id>1</texture1id>
+            <texture2id>2</texture2id>
+            <textureblend>0.3</textureblend>
+        </material>
+        <!-- 2: Masa - ahsap, parlak -->
+        <material id="2">
+            <ambient>0.3 0.25 0.2</ambient>
+            <diffuse>0.7 0.5 0.3</diffuse>
+            <specular>0.5 0.5 0.5</specular>
+            <phongexponent>32</phongexponent>
+            <mirrorreflectance>0 0 0</mirrorreflectance>
+            <texturefactor>0.5</texturefactor>
+            <textureid>2</textureid>
+        </material>
+        <!-- 3: Sandalye - cizgili ahsap dokusu, hafif kirmizimsi -->
+        <material id="3">
+            <ambient>0.3 0.2 0.2</ambient>
+            <diffuse>0.7 0.4 0.3</diffuse>
+            <specular>0.3 0.3 0.3</specular>
+            <phongexponent>16</phongexponent>
+            <mirrorreflectance>0 0 0</mirrorreflectance>
+            <texturefactor>0.6</texturefactor>
+            <textureid>4</textureid>
+        </material>
+        <!-- 4: Dunya kuresi - gokyuzu fotografi, cok parlak -->
+        <material id="4">
+            <ambient>0.3 0.3 0.3</ambient>
+            <diffuse>0.6 0.6 0.8</diffuse>
+            <specular>0.9 0.9 0.9</specular>
+            <phongexponent>64</phongexponent>
+            <mirrorreflectance>0 0 0</mirrorreflectance>
+            <texturefactor>0.7</texturefactor>
+            <textureid>3</textureid>
+        </material>
+        <!-- 5: Tablo - gun batimi fotografi, mat -->
+        <material id="5">
+            <ambient>0.3 0.3 0.3</ambient>
+            <diffuse>0.8 0.8 0.8</diffuse>
+            <specular>0.1 0.1 0.1</specular>
+            <phongexponent>8</phongexponent>
+            <mirrorreflectance>0 0 0</mirrorreflectance>
+            <texturefactor>0.85</texturefactor>
+            <textureid>3</textureid>
+        </material>
+    </materials>
+
+    <transformations>
+        <translation id="1">0 0 -3</translation>       <!-- masa -->
+        <translation id="2">-1.4 0 -1.2</translation>  <!-- ogrenci sandalyesi 1 -->
+        <translation id="3">0 0 -1.2</translation>     <!-- ogrenci sandalyesi 2 -->
+        <translation id="4">1.4 0 -1.2</translation>   <!-- ogrenci sandalyesi 3 -->
+        <translation id="5">0 0 -4.1</translation>     <!-- hocanin sandalyesi -->
+        <translation id="6">0.5 0.775 -3</translation> <!-- masanin ustundeki kure -->
+        <scaling id="1">0.85 0.85 0.85</scaling>
+        <scaling id="2">1.15 1.15 1.15</scaling>
+        <rotation id="1">180.0 0.0 1.0 0.0</rotation>  <!-- sandalyeyi masaya dondur -->
+        <rotation id="2">-90.0 0.0 0.0 1.0</rotation>  <!-- tablodaki fotografi duzelt -->
+        <scaling id="3">0.75 1.3333 1.0</scaling>      <!-- donunce 1.6 x 1.2 kalsin -->
+        <translation id="7">0 2.5 -9.97</translation> <!-- arka duvardaki tablo -->
+    </transformations>
+
+    <objects>
+        <mesh id="1">
+            <objfile>models/room.obj</objfile>
+            <materialid>1</materialid>
+        </mesh>
+        <mesh id="2">
+            <objfile>models/desk.obj</objfile>
+            <materialid>2</materialid>
+        </mesh>
+        <mesh id="3">
+            <objfile>models/chair.obj</objfile>
+            <materialid>3</materialid>
+        </mesh>
+        <mesh id="4">
+            <objfile>models/globe.obj</objfile>
+            <materialid>4</materialid>
+        </mesh>
+        <mesh id="5">
+            <objfile>models/painting.obj</objfile>
+            <materialid>5</materialid>
+        </mesh>
+
+        <!-- Oda kabugu: icinde gezebilmek icin carpismasiz -->
+        <instance id="1">
+            <basemeshid>1</basemeshid>
+            <collidable>false</collidable>
+        </instance>
+        <!-- Hocanin masasi -->
+        <instance id="2">
+            <basemeshid>2</basemeshid>
+            <transformations>t1</transformations>
+        </instance>
+        <!-- 3 ogrenci sandalyesi: farkli konum ve olcek -->
+        <instance id="3">
+            <basemeshid>3</basemeshid>
+            <transformations>t2 r1 s1</transformations>
+        </instance>
+        <instance id="4">
+            <basemeshid>3</basemeshid>
+            <transformations>t3 r1</transformations>
+        </instance>
+        <instance id="5">
+            <basemeshid>3</basemeshid>
+            <transformations>t4 r1 s2</transformations>
+        </instance>
+        <!-- Hocanin sandalyesi -->
+        <instance id="6">
+            <basemeshid>3</basemeshid>
+            <transformations>t5</transformations>
+        </instance>
+        <!-- Masadaki dunya kuresi: surekli doner -->
+        <instance id="7">
+            <basemeshid>4</basemeshid>
+            <transformations>t6</transformations>
+            <animation>
+                <axis>0.0 1.0 0.0</axis>
+                <speed>45.0</speed>
+            </animation>
+        </instance>
+        <!-- Arka duvardaki tablo -->
+        <instance id="8">
+            <basemeshid>5</basemeshid>
+            <transformations>t7 r2 s3</transformations>
+        </instance>
+    </objects>
+</scene>
