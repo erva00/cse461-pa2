@@ -129,6 +129,27 @@ static bool isValidPosition(const glm::vec3& p) {
     return true;
 }
 
+// We are already in a bad place: a rotating object turned into the camera, or the XML put the camera
+// inside a box or outside the world. Then a move is OK only if it goes OUT: away from the middle of
+// every box we are in, and toward the middle of the world if we are outside it.
+// Without this rule the camera could walk straight through a rotating object.
+static bool movesOut(const glm::vec3& from, const glm::vec3& to) {
+    glm::vec3 m(CAMERA_MARGIN);
+    glm::vec3 worldCenter = (scene.worldMin + scene.worldMax) * 0.5f;
+    bool outsideWorld = glm::any(glm::lessThan(from, scene.worldMin + m)) || glm::any(glm::greaterThan(from, scene.worldMax - m));
+    if (outsideWorld && glm::distance(to, worldCenter) > glm::distance(from, worldCenter))
+        return false;                                          // going even further out of the world
+    for (const Instance& inst : scene.instances) {
+        if (!inst.collidable) continue;
+        glm::vec3 lo = inst.boxMin - m, hi = inst.boxMax + m;
+        bool inside = from.x > lo.x && from.x < hi.x && from.y > lo.y && from.y < hi.y && from.z > lo.z && from.z < hi.z;
+        glm::vec3 center = (inst.boxMin + inst.boxMax) * 0.5f;
+        if (inside && glm::distance(to, center) <= glm::distance(from, center))
+            return false;                                      // going deeper into this box
+    }
+    return true;
+}
+
 // ==================== INPUT CALLBACKS ====================
 // GLFW calls these functions by itself when the mouse moves, the wheel turns, etc.
 
@@ -167,13 +188,19 @@ static void processKeyboard(GLFWwindow* w, float dt) {
     if (down(GLFW_KEY_A, GLFW_KEY_LEFT))  move -= right;   // left
     if (glm::length(move) < 1e-6f) return;                 // no key pressed
 
+    // If one frame was very slow (for example while the window is dragged), do not make one big jump:
+    // a big jump could pass through a thin object. At 10 FPS or more this changes nothing.
+    dt = std::min(dt, 0.1f);
+
     // normalize = same speed also when we go diagonal. dt = same speed at any FPS.
     glm::vec3 delta = glm::normalize(move) * MOVE_SPEED * dt;
     for (int axis = 0; axis < 3; ++axis) {   // 0 = x, 1 = y, 2 = z
         glm::vec3 next = camPos;
         next[axis] += delta[axis];
-        // Accept the move if the new place is OK. Also accept it if we are already in a bad place
-        if (isValidPosition(next) || !isValidPosition(camPos)) camPos = next;
+        // Normal case: accept the move if the new place is OK.
+        // If we are already in a bad place, accept it only if it takes us out (see movesOut).
+        bool ok = isValidPosition(camPos) ? isValidPosition(next) : movesOut(camPos, next);
+        if (ok) camPos = next;
     }
 }
 
