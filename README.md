@@ -140,7 +140,7 @@ The test is done with boxes, not triangles. At load time, for each collidable in
 ### Anti-aliasing and frame-rate independence
 Edges are smoothed with 4× MSAA (`GLFW_SAMPLES` + `GL_MULTISAMPLE`).
 
-Movement is `direction × speed × Δt` (3 m/s) and the animation angle is `speed × elapsed time`, so the result is the same at any frame rate. The animation rotation (`updateModelMatrices`) is applied to the finished object (after the XML scale and rotation), around the given world axis through the object's own origin: `M_anim = T(p) · R(angle, axis) · T(−p) · M`, where `p` is the position of the object's origin. Because it comes after the scale, the object rotates as a solid body even with a non-uniform scale such as `3 0.5 0.5`. On my laptop (Intel UHD Graphics) the scene runs at about 43 FPS, above the required 30 FPS (see the counter in the title bar).
+Movement is `direction × speed × Δt` (3 m/s) and the animation angle is `speed × elapsed time`, so the result is the same at any frame rate. The animation rotation (`updateModelMatrices`) is applied to the finished object (after the XML scale and rotation), around the given world axis through the object's own origin: `M_anim = T(p) · R(angle, axis) · T(−p) · M`, where `p` is the position of the object's origin. Because it comes after the scale, the object rotates as a solid body even with a non-uniform scale such as `3 0.5 0.5`. On my laptop (Intel UHD Graphics) the scene runs at about 70 FPS, well above the required 30 FPS (see the counter in the title bar).
 
 ## Screenshots
 
