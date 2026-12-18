@@ -336,9 +336,15 @@ int main(int argc, char** argv) {
             Instance& inst = scene.instances[i];
             models[i] = inst.model;
             if (inst.animated) {
-                // Rotate around its own axis: angle = speed * time. We multiply on the RIGHT,
-                // so it turns in place (not around the center of the world).
-                models[i] = inst.model * glm::rotate(glm::mat4(1.0f), glm::radians(inst.animSpeed * animTime), inst.animAxis);
+                // Rotate the finished object (after its scale and rotation from the XML) around the
+                // world axis, at its own place (pivot): move pivot to 0, rotate, move back.
+                // angle = speed * time. Rotating AFTER the scale keeps the shape solid, also when the
+                // scale is not the same on all axes (for example 3 0.5 0.5).
+                glm::vec3 pivot = glm::vec3(inst.model[3]); // where the object's own origin is in the world
+                float angle = glm::radians(inst.animSpeed * animTime);
+                models[i] = glm::translate(glm::mat4(1.0f), pivot)
+                          * glm::rotate(glm::mat4(1.0f), angle, inst.animAxis)
+                          * glm::translate(glm::mat4(1.0f), -pivot) * inst.model;
                 // The hit box of a rotating object: we apply the SAME transform to its local box every frame.
                 if (inst.collidable)
                     computeWorldBox(scene.meshes[inst.meshId], models[i], inst.boxMin, inst.boxMax);
